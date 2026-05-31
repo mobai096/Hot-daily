@@ -58,7 +58,7 @@ class ScriptGenerator:
 
         # 结尾
         sections.append(ScriptSection(
-            text="关注 Hot Daily，每天一分钟，补平信息差。",
+            text="关注热浪引擎，每天一分钟，补平信息差。",
             duration=2.5,
         ))
         total_duration += 2.5
@@ -245,7 +245,7 @@ class ScriptGenerator:
             sections=[
                 ScriptSection(text=f"📌 {news.topic[:30]}", duration=2.0),
                 ScriptSection(text=news.summary or news.topic, duration=5.0),
-                ScriptSection(text="关注 Hot Daily", duration=2.0),
+                ScriptSection(text="关注热浪引擎", duration=2.0),
             ],
             tts_text=f"{news.topic}。{news.summary or ''}。关注 Hot Daily。",
             duration_estimate=9,

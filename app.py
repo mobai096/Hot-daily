@@ -1,5 +1,5 @@
 """
-Hot Daily Web App — 傻瓜式热点视频生成器
+热浪引擎 Web — 傻瓜式热点视频生成器
 """
 import os, sys, json, threading, time, yaml, uuid
 from pathlib import Path
@@ -9,7 +9,7 @@ from flask import Flask, render_template, request, jsonify, send_file
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "hot-daily-local-only"
+app.config["SECRET_KEY"] = "热浪引擎-local-only"
 
 # 启动时检测 FFmpeg
 import subprocess, sys
@@ -281,7 +281,7 @@ def clear(task_id):
 def main():
     import webbrowser
     webbrowser.open("http://127.0.0.1:5000")
-    print("🔥 Hot Daily Web 已启动: http://127.0.0.1:5000")
+    print("🔥 热浪引擎 Web 已启动: http://127.0.0.1:5000")
     app.run(debug=False, port=5000)
 
 

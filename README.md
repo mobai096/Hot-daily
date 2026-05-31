@@ -1,8 +1,10 @@
-# Hot Daily 🔥
+# 热浪引擎 🔥
 
 > 每天几分钟，补平信息差。
 
-全自动热点短视频生成器。爬取各大平台热搜 → AI 写口语化文案 → 配音 → 配素材 → 出片。
+全自动热点短视频生成器。
+
+
 
 ## 🚀 一分钟上手
 
@@ -17,7 +19,7 @@ choco install ffmpeg        # Windows (choco)
 # 或 https://ffmpeg.org/download.html
 
 # 3. 启动
-hot-daily web
+热浪引擎 web
 # 浏览器自动打开 http://127.0.0.1:5000
 ```
 

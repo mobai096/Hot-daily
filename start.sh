@@ -1,5 +1,5 @@
 #!/bin/bash
-echo "🔥 Hot Daily 启动中..."
+echo "🔥 热浪引擎 启动中..."
 echo ""
 
 cd "$(dirname "$0")"

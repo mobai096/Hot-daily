@@ -59,7 +59,7 @@ class Pipeline:
 
     def run(self, max_videos: int = 3) -> list[str]:
         """执行完整流水线，返回视频文件路径列表"""
-        logger.info("🚀 开始 Hot Daily 流水线")
+        logger.info("🚀 开始热浪引擎流水线")
 
         # 1️⃣ 爬取
         crawlers = [
