@@ -126,7 +126,7 @@ class VideoCompositor:
             seq = 1
             for blk in content_blocks:
                 text = blk["text"].strip()
-                if not text or "关注 Hot Daily" in text or "每天一分钟" in text:
+                if not text or "关注热浪引擎" in text or "每天一分钟" in text:
                     continue
                 start, end = blk["start"], blk["end"]
                 if end - start <= 0:
@@ -176,7 +176,7 @@ class VideoCompositor:
                 continue
             if t.startswith("📌"):
                 continue
-            if any(k in t for k in ["关注 Hot Daily", "每天一分钟"]):
+            if any(k in t for k in ["关注热浪引擎", "每天一分钟"]):
                 prev = blocks[-1]["end"] if blocks else 0
                 blocks.append({"text": t, "start": prev, "end": prev + 2.5})
                 continue

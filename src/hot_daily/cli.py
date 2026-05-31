@@ -13,7 +13,7 @@ from hot_daily.pipeline import Pipeline
 @click.group()
 @click.version_option(version=__version__)
 def cli():
-    """Hot Daily - 全球热点自动浓缩流水线 🔥"""
+    """热浪引擎 - 全球热点自动浓缩流水线 🔥"""
 
 
 @cli.command()
@@ -62,7 +62,7 @@ def run(config, source, theme, deco, dry_run):
 @click.option("--config", "-c", default="config.yaml", help="配置文件路径")
 def status(config):
     """查看各模块运行状态"""
-    click.echo(f"Hot Daily v{__version__}")
+    click.echo(f"热浪引擎 v{__version__}")
 
     # 系统信息
     import platform, sys
