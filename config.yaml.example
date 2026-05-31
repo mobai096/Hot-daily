@@ -1,0 +1,31 @@
+# Hot Daily 配置
+
+# LLM API
+llm:
+  provider: openai  # openai | deepseek | custom
+  api_key: ""
+  base_url: ""
+  model: "gpt-4o-mini"
+
+# 热搜源
+sources:
+  weibo:
+    enabled: true
+  zhihu:
+    enabled: true
+  baidu:
+    enabled: true
+
+# 视频输出
+video:
+  width: 1080
+  height: 1920  # 竖屏短视频
+  fps: 24
+  tts_lang: zh-CN
+  # bgm: "path/to/bgm.mp3"
+  subtitle_style: "default"
+
+# 素材
+media:
+  pexels_api_key: ""
+  unsplash_api_key: ""
