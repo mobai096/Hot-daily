@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hot Daily 🔥</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, 'Noto Sans CJK SC', 'PingFang SC', sans-serif;
+    background: #0f0f14;
+    color: #e0e0e0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .container { width: 100%; max-width: 720px; padding: 40px 24px; }
+
+  /* 头部 */
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 28px; font-weight: 700; color: #e8dcc8; letter-spacing: 0.05em; }
+  .header p { color: #666; font-size: 14px; margin-top: 6px; }
+
+  /* 卡片 */
+  .card {
+    background: #1a1a22;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    border: 1px solid #2a2a35;
+  }
+  .card-title { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: #ccc; }
+
+  /* 表单 */
+  label { display: block; font-size: 13px; color: #888; margin-bottom: 6px; }
+  input[type="text"], input[type="password"], select {
+    width: 100%;
+    padding: 12px 16px;
+    background: #0f0f14;
+    border: 1px solid #333;
+    border-radius: 10px;
+    color: #e0e0e0;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+  }
+  input:focus { border-color: #e8dcc8; }
+  .input-group { margin-bottom: 16px; }
+  .input-hint { font-size: 12px; color: #666; margin-top: 4px; }
+  .input-hint a { color: #8ab4f8; text-decoration: none; }
+  .input-hint a:hover { text-decoration: underline; }
+
+  /* 按钮 */
+  .btn {
+    display: inline-block;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    text-align: center;
+  }
+  .btn-primary { background: #e8dcc8; color: #1a1a22; }
+  .btn-primary:hover { background: #f0e8d8; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: #2a2a35; color: #ccc; }
+  .btn-secondary:hover { background: #333; }
+
+  /* 安全提示 */
+  .security-notice {
+    background: #1a1810;
+    border: 1px solid #3a3020;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #c8b88a;
+    margin-bottom: 20px;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .security-notice strong { color: #e8d080; }
+
+  /* 转圈加载 */
+  .loading {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 0;
+  }
+  .loading.active { display: flex; }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 3px solid #333;
+    border-top-color: #e8dcc8;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { margin-top: 20px; font-size: 15px; color: #888; }
+  .loading-progress { margin-top: 12px; font-size: 13px; color: #666; }
+
+  /* 事件列表 */
+  .event-list { display: none; }
+  .event-list.active { display: block; }
+  .event-item {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    background: #12121a;
+    border: 1px solid #2a2a35;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .event-item:hover { border-color: #444; }
+  .event-item.selected {
+    border-color: #e8dcc8;
+    background: #1a1814;
+  }
+  .event-check {
+    width: 22px; height: 22px;
+    border: 2px solid #444;
+    border-radius: 6px;
+    margin-right: 16px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #1a1a22;
+    transition: all 0.2s;
+  }
+  .event-item.selected .event-check {
+    background: #e8dcc8;
+    border-color: #e8dcc8;
+  }
+  .event-info { flex: 1; min-width: 0; }
+  .event-title { font-size: 15px; font-weight: 500; color: #e0e0e0; margin-bottom: 4px; }
+  .event-meta { font-size: 12px; color: #666; }
+  .event-meta .tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 4px;
+    background: #2a2a35;
+    margin-right: 4px;
+    font-size: 11px;
+    color: #999;
+  }
+  .event-hot {
+    font-size: 13px;
+    color: #e8d080;
+    margin-left: 12px;
+    flex-shrink: 0;
+  }
+  .event-select-hint {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 16px;
+  }
+
+  /* 结果页 */
+  .result { display: none; }
+  .result.active { display: block; }
+  .video-card {
+    background: #12121a;
+    border: 1px solid #2a2a35;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .video-title { font-size: 15px; color: #ccc; margin-bottom: 12px; }
+  .video-player video { width: 100%; border-radius: 8px; }
+  .video-download {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 20px;
+    background: #e8dcc8;
+    color: #1a1a22;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .video-download:hover { background: #f0e8d8; }
+
+  /* 模式切换 */
+  .mode-switch { display: flex; gap: 10px; margin-bottom: 16px; }
+  .mode-btn {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    border: 1px solid #333;
+    border-radius: 10px;
+    background: #0f0f14;
+    color: #888;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .mode-btn.active { border-color: #e8dcc8; color: #e8dcc8; background: #1a1814; }
+
+  /* 错误 */
+  .error-msg {
+    background: #2a1010;
+    border: 1px solid #4a2020;
+    border-radius: 10px;
+    padding: 16px;
+    color: #e06060;
+    font-size: 14px;
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+  }
+
+  /* 隐藏/显示控制 */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* 响应式 */
+  @media (max-width: 600px) {
+    .container { padding: 20px 16px; }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 头部 -->
+  <div class="header">
+    <h1>🔥 Hot Daily</h1>
+    <p>每天几分钟，补平信息差</p>
+  </div>
+
+  <!-- 阶段1：配置页 -->
+  <div id="page-config" class="page active">
+
+    <div class="security-notice">
+      <strong>🔒 程序在本地运行</strong>，所有数据在你自己电脑上处理，
+      不会有 API Key 泄露风险。<br>
+      请注意不要向他人透露您的 API 密钥。
+    </div>
+
+    <div class="card">
+      <div class="card-title">🤖 AI 文案</div>
+
+      <div class="input-group">
+        <label>API Key *</label>
+        <input type="password" id="api_key" placeholder="sk-..." />
+        <div class="input-hint">
+          支持 OpenAI 兼容接口 ·
+          <a href="https://platform.deepseek.com/api_keys" target="_blank">去 DeepSeek 获取</a> ·
+          <a href="https://platform.openai.com/api-keys" target="_blank">去 OpenAI 获取</a>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>接口地址</label>
+        <input type="text" id="base_url" value="https://api.deepseek.com" />
+        <div class="input-hint">使用 DeepSeek 不用改，OpenAI 填 https://api.openai.com</div>
+      </div>
+
+      <div class="input-group">
+        <label>模型名</label>
+        <input type="text" id="model" value="deepseek-chat" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎬 视频素材</div>
+
+      <div class="mode-switch" id="media-mode">
+        <div class="mode-btn active" data-mode="pexels">自动搜索素材</div>
+        <div class="mode-btn" data-mode="user">我自己提供视频</div>
+      </div>
+
+      <div id="pexels-config">
+        <div class="input-group">
+          <label>Pexels API Key</label>
+          <input type="password" id="pexels_key" placeholder="选填，不填则使用纯色背景" />
+          <div class="input-hint">
+            <a href="https://www.pexels.com/api/" target="_blank">去 Pexels 免费获取</a>
+            （免费，200次/小时）
+          </div>
+        </div>
+      </div>
+
+      <div id="user-video-config" style="display:none">
+        <div style="border:2px dashed #444;border-radius:12px;padding:24px;text-align:center;cursor:pointer"
+             onclick="document.getElementById('video-upload').click()"
+             ondragover="event.preventDefault()"
+             ondrop="handleDrop(event)">
+          <div style="font-size:36px;margin-bottom:8px">📁</div>
+          <div style="color:#888;font-size:14px">点击或拖拽上传视频文件</div>
+          <div style="color:#666;font-size:12px;margin-top:4px">支持 MP4 / MOV，建议 1080×1920 竖屏</div>
+          <input type="file" id="video-upload" accept="video/*" multiple style="display:none" onchange="handleUpload(this)">
+        </div>
+        <div id="upload-status" style="margin-top:8px;font-size:13px;color:#888"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="showPage('page-settings')">下一步：调参数 ⚙</button>
+  </div>
+
+  <!-- 阶段2：参数页 -->
+  <div id="page-settings" class="page">
+    <div class="card">
+      <div class="card-title">⚙ 视频参数</div>
+
+      <div class="input-group">
+        <label>视频长度</label>
+        <div class="mode-switch" id="video-length">
+          <div class="mode-btn" data-val="short">⚡ 速览 (~30s)</div>
+          <div class="mode-btn active" data-val="medium">📺 标准 (~60s)</div>
+          <div class="mode-btn" data-val="long">📚 详细 (~90s)</div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>主题色</label>
+        <div class="mode-switch" id="video-theme">
+          <div class="mode-btn active" data-val="gold" style="border-color:#e8d080">🌟 金色</div>
+          <div class="mode-btn" data-val="warm" style="border-color:#cc6644">🔥 暖色</div>
+          <div class="mode-btn" data-val="cool" style="border-color:#4488cc">💠 冷色</div>
+          <div class="mode-btn" data-val="dark" style="border-color:#555">🌙 深色</div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>文字装饰</label>
+        <div class="mode-switch" id="video-deco">
+          <div class="mode-btn active" data-val="shadow">🌓 阴影</div>
+          <div class="mode-btn" data-val="underline">〰 下划线</div>
+          <div class="mode-btn" data-val="plate">▯ 底板</div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>生成数量</label>
+        <div class="mode-switch" id="video-count">
+          <div class="mode-btn active" data-val="1">1 个视频</div>
+          <div class="mode-btn" data-val="2">2 个视频</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startCrawl()">🚀 开始爬取热点</button>
+  </div>
+
+  <!-- 阶段3：加载页 -->
+  <div id="page-loading" class="page">
+    <div class="loading active">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loading-text">正在爬取各大平台热搜…</div>
+      <div class="loading-progress" id="loading-progress"></div>
+    </div>
+  </div>
+
+  <!-- 阶段3：选择页 -->
+  <div id="page-select" class="page">
+    <div class="card">
+      <div class="card-title">📰 选择要制作的热点</div>
+      <div class="event-select-hint">最多选2个，每个事件将生成一个独立视频</div>
+      <div id="event-list"></div>
+      <button class="btn btn-primary" id="gen-btn" onclick="generateVideo()" disabled>
+        🎬 生成视频（已选0个）
+      </button>
+    </div>
+  </div>
+
+  <!-- 阶段4：结果页 -->
+  <div id="page-result" class="page">
+    <div id="result-content"></div>
+    <button class="btn btn-secondary" onclick="resetAll()" style="margin-top:16px">
+      🔄 重新开始
+    </button>
+  </div>
+
+</div>
+
+<script>
+let taskId = null;
+let events = [];
+
+// 素材模式切换
+document.getElementById('media-mode').addEventListener('click', function(e) {
+  const btn = e.target.closest('.mode-btn');
+  if (!btn) return;
+  this.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const mode = btn.dataset.mode;
+  document.getElementById('pexels-config').style.display = mode === 'pexels' ? 'block' : 'none';
+  document.getElementById('user-video-config').style.display = mode === 'user' ? 'block' : 'none';
+});
+
+// 事件选择
+let selectedEvents = new Set();
+function toggleEvent(id) {
+  if (selectedEvents.has(id)) {
+    selectedEvents.delete(id);
+  } else {
+    if (selectedEvents.size >= 2) return;
+    selectedEvents.add(id);
+  }
+  renderEvents();
+}
+
+function renderEvents() {
+  const el = document.getElementById('event-list');
+  const btn = document.getElementById('gen-btn');
+  el.innerHTML = events.map((ev, i) => `
+    <div class="event-item ${selectedEvents.has(ev.id) ? 'selected' : ''}"
+         onclick="toggleEvent(${ev.id})">
+      <div class="event-check">${selectedEvents.has(ev.id) ? '✓' : ''}</div>
+      <div class="event-info">
+        <div class="event-title">${escHtml(ev.topic)}</div>
+        <div class="event-meta">
+          ${ev.sources.map(s => `<span class="tag">${s}</span>`).join('')}
+        </div>
+      </div>
+      <div class="event-hot">${ev.hot_value || ''}</div>
+    </div>
+  `).join('');
+  const count = selectedEvents.size;
+  btn.textContent = `🎬 生成视频（已选${count}个）`;
+  btn.disabled = count === 0;
+}
+
+// 开始爬取
+let uploadedVideos = [];
+
+function handleUpload(input) {
+  const files = input.files;
+  if (!files.length) return;
+  const formData = new FormData();
+  for (const f of files) formData.append('videos', f);
+  document.getElementById('upload-status').textContent = '上传中…';
+  fetch('/api/upload', { method: 'POST', body: formData })
+    .then(r => r.json())
+    .then(d => {
+      uploadedVideos = d.files || [];
+      document.getElementById('upload-status').textContent = `✅ 已上传 ${d.files.length} 个视频`;
+    })
+    .catch(() => document.getElementById('upload-status').textContent = '❌ 上传失败');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  const files = e.dataTransfer.files;
+  if (files.length) {
+    const input = document.getElementById('video-upload');
+    input.files = files;
+    handleUpload(input);
+  }
+}
+
+function getActiveVal(id) {
+  const btn = document.querySelector('#' + id + ' .mode-btn.active');
+  return btn ? btn.dataset.val : '';
+}
+
+async function startCrawl() {
+  const apiKey = document.getElementById('api_key').value.trim();
+  if (!apiKey) { alert('请填写 API Key'); return; }
+
+  showPage('page-loading');
+  setLoading('正在爬取各大平台热搜…', '');
+
+  const resp = await fetch('/api/start', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      api_key: apiKey,
+      base_url: document.getElementById('base_url').value.trim(),
+      model: document.getElementById('model').value.trim(),
+      pexels_key: document.getElementById('pexels_key').value.trim(),
+      user_video_mode: document.querySelector('#media-mode .active')?.dataset.mode === 'user',
+      video_length: getActiveVal('video-length'),
+      theme: getActiveVal('video-theme'),
+      deco: getActiveVal('video-deco'),
+      max_videos: parseInt(getActiveVal('video-count') || '2'),
+    }),
+  });
+  const data = await resp.json();
+  taskId = data.task_id;
+  pollStatus();
+}
+
+function pollStatus() {
+  fetch(`/api/status/${taskId}`).then(r => r.json()).then(data => {
+    if (data.status === 'not_found') { return; }
+
+    if (data.status === 'crawling') {
+      setLoading('正在爬取各大平台热搜…', `已完成 ${data.progress}%`);
+      setTimeout(pollStatus, 1000);
+    } else if (data.status === 'select') {
+      events = data.events || [];
+      renderEvents();
+      showPage('page-select');
+    } else if (data.status === 'generating') {
+      showPage('page-loading');
+      setLoading('正在生成视频…', `已完成 ${data.progress}%`);
+      setTimeout(pollStatus, 1000);
+    } else if (data.status === 'done') {
+      showResult(data.videos || []);
+    } else if (data.status === 'error') {
+      alert('出错：' + (data.error || '未知错误'));
+      showPage('page-config');
+    } else {
+      setTimeout(pollStatus, 1000);
+    }
+  }).catch(e => {
+    setTimeout(pollStatus, 2000);
+  });
+}
+
+// 生成视频
+async function generateVideo() {
+  if (selectedEvents.size === 0) return;
+  showPage('page-loading');
+  setLoading('正在生成视频…', '');
+
+  await fetch('/api/generate', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      task_id: taskId,
+      selected: Array.from(selectedEvents),
+    }),
+  });
+  pollStatus();
+}
+
+function showResult(videos) {
+  showPage('page-result');
+  const el = document.getElementById('result-content');
+  if (videos.length === 0) {
+    el.innerHTML = '<div class="error-msg">没有生成成功任何视频</div>';
+    return;
+  }
+  el.innerHTML = '<div class="card-title" style="font-size:18px;margin-bottom:20px">✅ 视频生成完毕</div>' +
+    videos.map((v, i) => `
+      <div class="video-card">
+        <div class="video-title">${escHtml(v.title)}</div>
+        <div class="video-player">
+          <video controls>
+            <source src="/api/download/${taskId}/${i}" type="video/mp4">
+          </video>
+        </div>
+        <a class="video-download" href="/api/download/${taskId}/${i}" download>⬇ 下载视频</a>
+      </div>
+    `).join('');
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function setLoading(text, progress) {
+  document.getElementById('loading-text').textContent = text;
+  document.getElementById('loading-progress').textContent = progress;
+}
+
+function resetAll() {
+  if (taskId) fetch('/api/clear/' + taskId);
+  taskId = null; events = []; selectedEvents.clear();
+  showPage('page-config');
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>
